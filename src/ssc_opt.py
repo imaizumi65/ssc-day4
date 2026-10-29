@@ -17,7 +17,7 @@ class Inst:
             res.append(f"{lbl}:")
         if self.op:
             if self.arg:
-                res.append(f"\t{self.op}\t{self.arg}")
+                res.append(f"\t{self.op:<8}{self.arg}")
             else:
                 res.append(f"\t{self.op}")
         return "\n".join(res)
@@ -241,9 +241,9 @@ class SSCOptimizer:
                 referenced_labels.add(inst.arg)
 
         for inst in insts:
-            inst.labels = [
-                lbl for lbl in inst.labels if lbl in referenced_labels
-            ]
+            # 参照されているラベルのみ抽出し、順序を維持したまま重複を排除
+            filtered = [lbl for lbl in inst.labels if lbl in referenced_labels]
+            inst.labels = list(dict.fromkeys(filtered))
 
         return insts
 
